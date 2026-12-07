@@ -122,6 +122,13 @@ pc_clean_session() {
   printf '%s' "$1" | tr -cd 'A-Za-z0-9_-' | cut -c1-100
 }
 
+# Rozsah upozornění (od 1.0.8): session ohlašuje jen zprávy a žádosti projektu navázaného na její repo. Komunikace
+# jiného projektu patří do session toho projektu; na výslovný pokyn uživatele si ji agent přečte nástrojem get_inbox.
+# PROJECTCREATOR_ALL_PROJECTS=1 vrátí chování 1.0.7 (upozornění ze všech projektů agenta). Návrat 0 = všechny projekty.
+pc_all_projects() {
+  [ "$PROJECTCREATOR_ALL_PROJECTS" = "1" ]
+}
+
 # Ostatní projekty agenta (všechny mimo ten navázaný na repo) → PC_OTHERS jako seznam klíčů oddělený čárkou
 # (od 1.0.7). Čte je z /api/agent/whoami („…; projekty: A, B, C“). Návrat 1 = nejde zjistit nebo žádné nejsou.
 pc_other_projects() {

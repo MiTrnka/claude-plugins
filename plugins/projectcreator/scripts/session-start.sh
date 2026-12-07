@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# SessionStart hook: co v ProjectCreatoru čeká na tohoto AI agenta (od 1.0.7 ve všech jeho projektech; hlídání zpráv
-# session přebírá dál jen pro projekt navázaný na repo).
+# SessionStart hook: co v ProjectCreatoru čeká na tohoto AI agenta v projektu navázaném na repo (od 1.0.8 jen v něm;
+# 1.0.7 ukazovala všechny projekty). Hlídání zpráv session přebírá pro tentýž projekt.
 # Výstup (prostý text na stdout) přidá Claude Code do kontextu. Bez navázaného repa, bez tokenu, při chybě
 # sítě nebo serveru MLČÍ a vždy končí 0 – nikdy neblokuje start session.
 # Od pluginu 1.0.4: session, která startuje (nebo se obnovuje), PŘEVEZME hlídání zpráv agenta v projektu
@@ -24,8 +24,12 @@ if [ -n "$session" ]; then
   fi
 fi
 
-# Souhrn za VŠECHNY projekty agenta (od 1.0.7) – zpráva v jiném projektu by jinak čekala, až někdo otevře jeho repo.
-pc_get "/api/agent/status" 4
+# Souhrn jen za projekt navázaný na repo (od 1.0.8): komunikace jiného projektu se řeší v session toho projektu, aby
+# šlo vést víc komunikací souběžně a žádná session neodpovídala za jiný projekt. PROJECTCREATOR_ALL_PROJECTS=1 = souhrn
+# za všechny projekty jako v 1.0.7.
+status_q="?project=$PC_PROJECT"
+pc_all_projects && status_q=""
+pc_get "/api/agent/status$status_q" 4
 [ "$PC_CODE" = "200" ] || exit 0
 case "$PC_BODY" in
   *[![:space:]]*)

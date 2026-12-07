@@ -4,7 +4,8 @@
 #   - bez navázaného repa nebo bez tokenu skončí hned a potichu;
 #   - 401 (neplatný token) / 403 / 404 (projekt neexistuje nebo k němu agent nemá přístup) → jeden vysvětlující řádek a konec;
 #   - 429 → počká 60 s; chyba sítě / 5xx → backoff 5 → 10 → 20 → 40 → 60 s; úspěch backoff vynuluje.
-#   - od 1.0.7 hlásí i nepřečtené zprávy z OSTATNÍCH projektů agenta (řádek končí „[jiný projekt než tohoto repa]“);
+#   - od 1.0.8 hlásí jen projekt navázaný na repo; zprávy z OSTATNÍCH projektů agenta (řádek končí „[jiný projekt než
+#     tohoto repa]“, novinka 1.0.7) jen s PROJECTCREATOR_ALL_PROJECTS=1;
 #   - skončí potichu, když zmizí proces Clauda, který ho spustil (CLAUDE_PID) – jinak by po zavření terminálu
 #     zůstal běžet jako sirotek a „spolykal" upozornění, která patří nové session (ověřeno 2026-11-09 na Windows);
 #   - volitelný 2. argument = nejdelší doba běhu v sekundách: hlídač pak skončí ČISTĚ mezi dvěma dotazy (pro nástroj
@@ -68,6 +69,8 @@ others_seen=""
 others_next=0
 if [ -n "$session" ]; then others_seen="$PC_MONITOR_DIR/others-$PC_PROJECT-$session.seen"; fi
 check_others() {
+  # Od 1.0.8 vypnuto: zprávy jiného projektu patří do session toho projektu (zapne PROJECTCREATOR_ALL_PROJECTS=1).
+  pc_all_projects || return 0
   [ "$SECONDS" -ge "$others_next" ] || return 0
   others_next=$((SECONDS + 55))
   if [ -z "$others" ]; then
