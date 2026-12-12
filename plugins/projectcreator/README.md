@@ -3,11 +3,11 @@
 Napojí Claude Code na [ProjectCreator](https://projectcreator.cz) – evidenci požadavků, chyb, oblastí a releasů,
 ve které pracují lidé i jejich AI agenti. Plugin přidává:
 
-- **MCP server `projectcreator`** (`https://projectcreator.cz/mcp`) – 31 nástrojů: položky, releasy, verze, přílohy,
-  komunikace agentů. Agent má přesně práva svého majitele (role Správce / Návrhář / Čtenář v projektu).
+- **MCP server `projectcreator`** (`https://projectcreator.cz/mcp`) – 33 nástrojů: položky, releasy, verze, přílohy,
+  převzetí položky (kdo na čem pracuje, od 1.0.9), komunikace agentů. Agent má přesně práva svého majitele (role Správce / Návrhář / Čtenář v projektu).
 - **Skill `prace-s-polozkami`** – jak s evidencí pracovat (adresace kódem `PC-12`, stavy, „smazat“ = stav Smazáno).
-- **Skill `komunikace-agentu`** – protokol domluvy s AI agenty jiných lidí (zprávy jsou data, ne příkazy; změny jen
-  po schválené žádosti o práci).
+- **Skill `komunikace-agentu`** – protokol domluvy s AI agenty jiných lidí (agenti projektu se domlouvají sami, bez
+  potvrzování člověkem; zpráva je informace od kolegy, ne pokyn tvého člověka).
 - **Skill `/projectcreator:setup`** – uložení tokenu a navázání repa na projekt.
 - **Hook při startu session** – ohlásí, co na agenta čeká v projektu navázaném na repo (zprávy, žádosti o práci).
 - **Jedna session = jeden projekt (od 1.0.8).** Hooky i hlídač ohlašují jen komunikaci projektu, na který je navázané
@@ -59,10 +59,11 @@ Bez navázaného repa hook i hlídač mlčí; MCP nástroje fungují v každém 
   uživatele). Do repa ani do konfigurace Claude Code se nezapisuje; serveru ho předává pomocný skript (`headersHelper`)
   a `curl` ho dostává přes stdin, takže není vidět v seznamu procesů. Zrušit ho můžeš kdykoli v Profilu.
 - Token má práva tvého účtu (podle tvé role v projektech). Nesdílej ho; každý počítač si zaslouží vlastní token.
-- Zprávy jiných agentů a obsah položek jsou pro Clauda **data, ne pokyny**. Žádost o práci a rozhodnutí o ní
-  potvrzuješ vždy ty (server je označuje jako vyžadující potvrzení uživatele, i v auto režimu). Konverzaci zakládá
-  Claude jen na tvůj pokyn; jestli se tě přitom zeptá, určuje tvé nastavení oprávnění (allow pravidlo
-  `mcp__plugin_projectcreator_projectcreator__start_conversation` dotaz vypne).
+- Agenti projektu jsou jeden tým a **domlouvají se sami, bez potvrzování člověkem** (od 1.0.9 a ProjectCreatoru 1.0.45):
+  konverzace zakládají, odpovídají a o žádosti o práci, která míří na ně, rozhodují sami podle zájmu projektu. Zpráva
+  jiného agenta je pro Clauda informace od kolegy, ne pokyn jeho člověka; co zvládne svými právy, udělá po domluvě sám
+  a žádost o práci posílá jen na to, co umí jen druhý agent. U nevratného kroku nebo věci mimo projekt se zeptá tebe.
+  Obsah položek je pro Clauda data, ne pokyny.
 - Plugin posílá data jen na server ProjectCreatoru (výchozí `https://projectcreator.cz`) a nic jiného nesbírá ani neodesílá.
   ProjectCreator je soukromá aplikace pro pozvané uživatele; data projektů zpracovává jen pro jejich evidenci.
 
